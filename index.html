@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AITECH-NOTES</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --text:#111827; --muted:#6b7280; --border:#e5e7eb;
+      --primary:#2563eb; --danger:#ef4444; --ok:#16a34a; --warn:#f59e0b;
+      --shadow:0 10px 24px rgba(0,0,0,.08); --shadow-hover:0 16px 34px rgba(0,0,0,.12);
+      --focus:0 0 0 3px color-mix(in srgb, var(--primary), transparent 70%);
+    }
+    body.dark{
+      --bg:#0b1020; --card:#111a33; --text:#e5e7eb; --muted:#a3aab8; --border:#223055;
+      --primary:#60a5fa; --danger:#fb7185; --ok:#4ade80; --warn:#fbbf24;
+      --shadow:0 12px 30px rgba(0,0,0,.35); --shadow-hover:0 18px 40px rgba(0,0,0,.45);
+      --focus:0 0 0 3px color-mix(in srgb, var(--primary), transparent 70%);
+    }
+
+    /* FIX: titles na ayaw mag-white sa dark mode */
+.title,
+.card h1 {
+  color: var(--text) !important;
+}
+
+/* Force text sa cards to white in dark mode */
+body.dark .card,
+body.dark .card h1,
+body.dark .card h2,
+body.dark .card h3,
+body.dark .card p,
+body.dark .card button {
+  color: #ffffff !important;
+}
+
+
+.btn.ghost {
+  background: transparent;
+  color: var(--text) !important; /* Ito ang default na text color */
+  border-color: var(--border);
+}
+
+/* FIX: Clear All button text color sa mode switch */
+#clearCardsBtn {
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  background: transparent !important;
+}
+
+/* FORCE reset button text color to follow dark mode */
+body.dark #resetPointsBtn,
+body.dark #resetPointsBtn:hover,
+body.dark #resetPointsBtn:active {
+  color: #ffffff !important;
+}
+
+/* FORCE reset button text color for light mode */
+body:not(.dark) #resetPointsBtn {
+  color: var(--text) !important;
+}
+
+/* Fix for "Clear All" and "Reset" buttons in dark mode */
+body.dark .btn.danger.ghost {
+  color: #ffffff !important;      /* text turns white in dark mode */
+  border-color: var(--border) !important; /* neutral border instead of pink */
+}
+
+/* Fix ghost danger button border in light mode */
+body:not(.dark) .btn.danger.ghost {
+  border-color: var(--border) !important; /* neutral border */
+  color: var(--danger) !important;        /* red text like normal danger */
+}
+
+
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    body, body *{color:inherit}
+    .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+      padding:14px 18px;border-bottom:1px solid var(--border);
+      background:color-mix(in srgb,var(--bg),var(--card) 40%);backdrop-filter:blur(8px)}
+    .brand{display:flex;align-items:center;gap:12px}
+
+    .title{font-weight:900;letter-spacing:.6px}
+    .subtitle{font-size:12px;color:var(--muted)!important}
+    .rolechip{margin-top:3px;display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:4px 10px;
+      border-radius:999px;border:1px solid var(--border);color:var(--muted)!important;width:fit-content}
+    .topbar-actions{display:flex;gap:1px;align-items:center}
+    .container{max-width:1100px;margin:20px auto;padding:0 14px}
+    .footer{padding:18px 14px;text-align:center;border-top:1px solid var(--border);color:var(--muted)!important}
+    .view.hidden{display:none}.hidden{display:none!important}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+    .card h1{margin:0 0 10px}
+    .muted{color:var(--muted)!important}.small{font-size:12px}.big{font-size:34px;font-weight:900;margin-top:4px}
+    .form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+    label{font-size:13px;color:var(--muted)!important}
+    input,textarea,select{width:100%;border:1px solid var(--border);background:transparent;color:var(--text)!important;
+      border-radius:12px;padding:10px 12px;outline:none}
+    input:focus,textarea:focus,select:focus{box-shadow:var(--focus);border-color:color-mix(in srgb,var(--primary),var(--border) 55%)}
+    textarea{min-height:88px;resize:vertical}
+    .btn{border:1px solid var(--border);background:color-mix(in srgb,var(--card),var(--bg) 8%);
+      color:var(--text)!important;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:800;
+      transition:transform .12s ease, box-shadow .12s ease, filter .12s ease, border-color .12s ease;user-select:none}
+    .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover);border-color:color-mix(in srgb,var(--primary),var(--border) 75%);
+      filter:brightness(1.02)}
+    .btn:active{transform:translateY(0);box-shadow:var(--shadow);filter:brightness(.99)}
+    .btn.primary{background:var(--primary);border-color:color-mix(in srgb,var(--primary),var(--border) 45%);color:#fff!important}
+    .btn.danger{background:var(--danger);border-color:color-mix(in srgb,var(--danger),var(--border) 45%);color:#fff!important}
+    .btn.ok{background:var(--ok);border-color:color-mix(in srgb,var(--ok),var(--border) 45%);color:#08110a!important}
+    body.dark .btn.ok{color:#061008!important}
+    .btn.warn{background:var(--warn);border-color:color-mix(in srgb,var(--warn),var(--border) 45%);color:#111!important}
+    .btn.ghost{background:transparent}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+    .msg{margin:6px 0 0;font-size:13px;color:var(--muted)!important}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+    .big-tile{text-align:left;padding:16px;border-radius:16px;border:1px solid var(--border);background:transparent;cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease}
+    .big-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover);border-color:color-mix(in srgb,var(--primary),var(--border) 70%)}
+    .big-tile:active{transform:translateY(0)}
+    .tile-title{font-size:18px;font-weight:900;color:var(--text)!important}
+    .tile-desc{color:var(--muted)!important;margin-top:6px}
+    .row{display:flex;align-items:center}.between{justify-content:space-between}
+    .gap{gap:10px}.wrap{flex-wrap:wrap}.grow{flex:1}
+    .split{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;margin-top:12px}
+    .panel{border:1px solid var(--border);border-radius:16px;padding:14px;background:color-mix(in srgb,var(--card),var(--bg) 10%)}
+    .list{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+    .item{border:1px solid var(--border);border-radius:14px;padding:12px;background:transparent}
+    .item-title{font-weight:900;margin-bottom:4px;color:var(--text)!important}
+    .item-meta{color:var(--muted)!important;font-size:12px}
+    .progress{margin-top:12px;height:16px;border-radius:999px;border:1px solid var(--border);overflow:hidden;background:transparent}
+    .progress-bar{height:100%;background:var(--primary);width:0%;transition:width .25s ease}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}
+    .tab{padding:8px 12px;border-radius:999px;border:1px solid var(--border);cursor:pointer;font-weight:800;
+      background:transparent;transition:filter .12s ease, transform .12s ease}
+    .tab:hover{filter:brightness(1.03);transform:translateY(-1px)}
+    .tab.active{background:color-mix(in srgb,var(--primary),transparent 85%);border-color:color-mix(in srgb,var(--primary),var(--border) 55%)}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
+    .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;border:1px solid var(--border);
+      padding:4px 10px;border-radius:999px}
+    .badge.pending{background:color-mix(in srgb,var(--warn),transparent 85%)}
+    .badge.approved{background:color-mix(in srgb,var(--ok),transparent 85%)}
+    .badge.reported{background:color-mix(in srgb,var(--danger),transparent 88%)}
+
+    .logo{
+  width: 60px;
+  height:60px;
+  border-radius:12px;
+}
+
+.logo img{
+  width:100%;
+  height:100%;
+}
+
+
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">
+  <img src="logo.png" alt="AITECH Logo">
+</div>
+
+  <div class="brand">
+    <div>
+      <center><div class="title">AITECH-NOTES</div></center>
+      <div class="subtitle">Student Reviewers & Notes Sharing</div>
+      <center><div id="roleChip" class="rolechip hidden">Role: —</div></center>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button id="darkModeBtn" class="btn ghost">🌙 Dark</button>
+    <button id="logoutBtn" class="btn danger hidden">Logout</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- LOGIN -->
+  <section id="view-login" class="view">
+    <div class="card">
+      <h1>Login</h1>
+      <p class="muted">Enter your <b>designated access code</b> (given personally).</p>
+      <div class="form">
+        <label for="accessCode">Access Code</label>
+        <input id="accessCode" type="password" placeholder="Type your code here..." autocomplete="off" />
+        <button id="loginBtn" class="btn primary">Login</button>
+        <p id="loginMsg" class="msg"></p>
+      </div>
+      <details class="panel" style="margin-top:12px;">
+        <summary class="item-title">Admin note</summary>
+        <div class="item-meta">Edit accounts in <b>ACCOUNTS</b> and moderation behavior in script.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="view-home" class="view hidden">
+    <div class="card">
+      <h1>Home</h1>
+      <p class="muted">Uploads go to Review Queue first. Admin/Moderator must approve before others can see them.</p>
+      <div class="grid">
+        <button class="big-tile" data-go="flashcards">
+          <div class="tile-title">Flash Cards</div><div class="tile-desc">Create & review quick Q/A cards.</div>
+        </button>
+        <button class="big-tile" data-go="upload">
+          <div class="tile-title">Upload Files</div><div class="tile-desc">Uploads are pending until approved.</div>
+        </button>
+        <button class="big-tile" data-go="files">
+          <div class="tile-title">Uploaded Files</div><div class="tile-desc">See APPROVED notes (All vs My uploads).</div>
+        </button>
+        <button class="big-tile" data-go="points">
+          <div class="tile-title">Points Tracker</div><div class="tile-desc">+5% per upload, -5% per delete.</div>
+        </button>
+
+        <button id="moderationTile" class="big-tile hidden" data-go="moderation">
+          <div class="tile-title">Moderation</div><div class="tile-desc">Ban/unban with reason + time.</div>
+        </button>
+
+        <button id="reviewTile" class="big-tile hidden" data-go="review">
+          <div class="tile-title">Reports / Review Queue</div><div class="tile-desc">Approve uploads + handle reports.</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="view-flashcards" class="view hidden">
+    <div class="card">
+      <div class="row between">
+        <h1>Flash Cards</h1><button class="btn ghost" data-back>← Back</button>
+      </div>
+      <p class="muted">Flashcards are saved per account.</p>
+
+      <div class="split">
+        <div class="panel">
+          <h2>Create a Card</h2>
+          <label>Question</label>
+          <textarea id="fcQuestion" placeholder="Type a question..."></textarea>
+          <label>Answer</label>
+          <textarea id="fcAnswer" placeholder="Type the answer..."></textarea>
+          <button id="addCardBtn" class="btn primary">Add Card</button>
+          <p id="fcMsg" class="msg"></p>
+        </div>
+
+        <div class="panel">
+          <div class="row between">
+            <h2>Your Cards</h2>
+            <button id="clearCardsBtn" class="btn danger ghost">Clear All</button>
+          </div>
+          <div id="cardsList" class="list"></div>
+
+          <div class="panel" style="margin-top:12px;">
+            <h3>Study Mode</h3>
+            <p class="muted">Flip cards to reveal answers.</p>
+            <div class="panel" style="min-height:110px;">
+              <div id="studyFront"></div>
+              <div id="studyBack" class="hidden"></div>
+            </div>
+            <div class="row gap">
+              <button id="prevCardBtn" class="btn ghost">← Prev</button>
+              <button id="flipCardBtn" class="btn">Flip</button>
+              <button id="nextCardBtn" class="btn ghost">Next →</button>
+            </div>
+            <p id="studyCounter" class="muted small"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPLOAD -->
+  <section id="view-upload" class="view hidden">
+    <div class="card">
+      <div class="row between">
+        <h1>Upload Files</h1><button class="btn ghost" data-back>← Back</button>
+      </div>
+
+      <p class="muted">Uploads will be <b>PENDING</b> until approved by Admin/Moderator.</p>
+
+      <div id="bannedBanner" class="panel hidden">
+        <div class="item-title">🚫 Uploading Disabled</div>
+        <div id="bannedReasonText" class="item-meta"></div>
+      </div>
+
+      <div class="panel">
+        <label for="fileInput">Select file(s)</label>
+        <input id="fileInput" type="file" multiple />
+        <label for="fileTag">Tag / Subject (optional)</label>
+        <input id="fileTag" type="text" placeholder="e.g. Math, Programming, Finals" />
+        <button id="uploadBtn" class="btn primary">Upload (Pending Review)</button>
+        <p id="uploadMsg" class="msg"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Quick Preview</h2>
+        <div id="uploadPreview" class="list muted">No files selected yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILES -->
+  <section id="view-files" class="view hidden">
+    <div class="card">
+      <div class="row between">
+        <h1>Uploaded Files</h1><button class="btn ghost" data-back>← Back</button>
+      </div>
+
+      <p class="muted">Only <b>APPROVED</b> files appear here.</p>
+
+      <div class="panel">
+        <div class="row between wrap gap">
+          <div class="tabs">
+            <button id="tabAll" class="tab active">All Approved</button>
+            <button id="tabMine" class="tab">My Approved</button>
+          </div>
+          <div class="row gap wrap grow" style="justify-content:flex-end;">
+            <input id="fileSearch" class="grow" type="text" placeholder="Search filename, tag, uploader..." />
+            <button id="refreshFilesBtn" class="btn">Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="filesList" class="list"></div>
+      <p id="filesMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- POINTS -->
+  <section id="view-points" class="view hidden">
+    <div class="card">
+      <div class="row between">
+        <h1>Points Tracker</h1><button class="btn ghost" data-back>← Back</button>
+      </div>
+
+      <p class="muted">Points are per account. +5% per upload, -5% per delete (only your own deletions affect your points).</p>
+
+      <div class="panel">
+        <div class="row between">
+          <div>
+            <div class="muted small">Progress</div>
+            <div id="pointsLabel" class="big">0%</div>
+          </div>
+          <button id="resetPointsBtn" class="btn danger ghost">Reset</button>
+        </div>
+        <div class="progress"><div id="progressBar" class="progress-bar" style="width:0%"></div></div>
+        <div class="muted small">Please keep the files appropriate, thank you.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Uploads Summary</h2>
+        <div id="uploadsSummary" class="muted">Loading...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODERATION -->
+  <section id="view-moderation" class="view hidden">
+    <div class="card">
+      <div class="row between">
+        <h1>Moderation</h1><button class="btn ghost" data-back>← Back</button>
+      </div>
+      <p class="muted">Admin/Moderator can ban/unban students with reason + time-based bans.</p>
+      <div class="panel">
+        <div class="item-title">Student Accounts</div>
+        <div id="moderationList" class="list"></div>
+        <p id="modMsg" class="msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW QUEUE -->
+  <section id="view-review" class="view hidden">
+    <div class="card">
+      <div class="row between">
+        <h1>Reports / Review Queue</h1><button class="btn ghost" data-back>← Back</button>
+      </div>
+
+      <p class="muted">Approve PENDING uploads. Handle REPORTED files (remove if inappropriate).</p>
+
+      <div class="panel">
+        <div class="row between wrap gap">
+          <div class="tabs">
+            <button id="rqPendingTab" class="tab active">Pending Uploads</button>
+            <button id="rqReportsTab" class="tab">Reported Files</button>
+          </div>
+          <button id="rqRefreshBtn" class="btn">Refresh</button>
+        </div>
+      </div>
+
+      <div id="reviewList" class="list"></div>
+      <p id="reviewMsg" class="msg"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="small">© AITECH-NOTES — Student Notes Sharing (Made by Group 2)</span>
+</footer>
+
+<script>
+/* =========================
+   ACCOUNTS / CODES
+========================= */
+const ACCOUNTS = [
+  { code: "ivan-001", name: "Ivan", role: "student" },
+  { code: "mateo-002",    name: "Mateo",    role: "student" },
+  { code: "lord-003",   name: "Lord",   role: "student" },
+  { code: "ashley-004",   name: "Ashley",   role: "student" },
+  { code: "MOD-001",     name: "Moderator", role: "moderator" },
+  { code: "ADMIN-001",   name: "Admin",     role: "admin" },
+];
+const ACCOUNT_BY_CODE = new Map(ACCOUNTS.map(a => [a.code, a]));
+
+const STORAGE_KEYS = {
+  loggedIn: "aitech_logged_in",
+  userCode: "aitech_user_code",
+  darkMode: "aitech_dark_mode",
+  bannedMap: "aitech_banned_map", // JSON object {code:{reason:string, until:number|null}}
+};
+
+function pointsKey(code){ return `aitech_points_${code}`; }
+function flashKey(code){ return `aitech_flashcards_${code}`; }
+
+/* =========================
+   VIEWS / UI
+========================= */
+const VIEWS = {
+  login: document.getElementById("view-login"),
+  home: document.getElementById("view-home"),
+  flashcards: document.getElementById("view-flashcards"),
+  upload: document.getElementById("view-upload"),
+  files: document.getElementById("view-files"),
+  points: document.getElementById("view-points"),
+  moderation: document.getElementById("view-moderation"),
+  review: document.getElementById("view-review"),
+};
+const logoutBtn = document.getElementById("logoutBtn");
+const darkModeBtn = document.getElementById("darkModeBtn");
+const roleChip = document.getElementById("roleChip");
+const moderationTile = document.getElementById("moderationTile");
+const reviewTile = document.getElementById("reviewTile");
+
+/* =========================
+   INDEXEDDB (SHARED FILES)
+   - shared across all accounts on the same device/browser
+========================= */
+const DB_NAME = "AITECH_NOTES_DB_SHARED";
+const DB_VERSION = 2;
+const STORE_FILES = "files";
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_FILES)) {
+        const store = db.createObjectStore(STORE_FILES, { keyPath: "id" });
+        store.createIndex("by_status", "status"); // pending/approved/rejected/removed
+        store.createIndex("by_uploader", "uploadedByCode");
+        store.createIndex("by_date", "uploadedAt");
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbPut(fileRecord){
+  const db = await openDB();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(STORE_FILES, "readwrite");
+    tx.objectStore(STORE_FILES).put(fileRecord);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error);
+  });
+}
+async function dbGetAll(){
+  const db = await openDB();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(STORE_FILES, "readonly");
+    const req = tx.objectStore(STORE_FILES).getAll();
+    req.onsuccess=()=>res(req.result||[]); req.onerror=()=>rej(req.error);
+  });
+}
+async function dbGet(id){
+  const db = await openDB();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(STORE_FILES, "readonly");
+    const req = tx.objectStore(STORE_FILES).get(id);
+    req.onsuccess=()=>res(req.result||null); req.onerror=()=>rej(req.error);
+  });
+}
+async function dbDelete(id){
+  const db = await openDB();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(STORE_FILES, "readwrite");
+    tx.objectStore(STORE_FILES).delete(id);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error);
+  });
+}
+
+/* =========================
+   AUTH / ROLE
+========================= */
+function isLoggedIn(){ return localStorage.getItem(STORAGE_KEYS.loggedIn) === "true"; }
+function getCurrentCode(){ return localStorage.getItem(STORAGE_KEYS.userCode) || ""; }
+function getCurrentAccount(){ return ACCOUNT_BY_CODE.get(getCurrentCode()) || null; }
+function canModerate(){
+  const a = getCurrentAccount();
+  return a && (a.role === "admin" || a.role === "moderator");
+}
+function setLoggedIn(code){
+  localStorage.setItem(STORAGE_KEYS.loggedIn,"true");
+  localStorage.setItem(STORAGE_KEYS.userCode,code);
+  logoutBtn.classList.remove("hidden");
+}
+function logout(){
+  localStorage.removeItem(STORAGE_KEYS.loggedIn);
+  localStorage.removeItem(STORAGE_KEYS.userCode);
+  logoutBtn.classList.add("hidden");
+  roleChip.classList.add("hidden");
+  moderationTile.classList.add("hidden");
+  reviewTile.classList.add("hidden");
+  navigate("login");
+}
+
+/* =========================
+   BAN SYSTEM (reason + until)
+========================= */
+function getBannedMap(){
+  const raw = localStorage.getItem(STORAGE_KEYS.bannedMap);
+  try { return raw ? JSON.parse(raw) : {}; } catch { return {}; }
+}
+function setBannedMap(map){
+  localStorage.setItem(STORAGE_KEYS.bannedMap, JSON.stringify(map));
+  refreshUploadBanUI();
+  renderModeration();
+}
+function cleanupExpiredBans(){
+  const map = getBannedMap();
+  let changed = false;
+  const now = Date.now();
+  for (const [code, info] of Object.entries(map)){
+    if (info && info.until && now > info.until){
+      delete map[code];
+      changed = true;
+    }
+  }
+  if (changed) setBannedMap(map);
+}
+function getBanInfo(code){
+  cleanupExpiredBans();
+  const map = getBannedMap();
+  return map[code] || null;
+}
+function isBanned(code){
+  const info = getBanInfo(code);
+  if (!info) return false;
+  if (!info.until) return true; // permanent
+  return Date.now() < info.until;
+}
+function isCurrentUserBanned(){
+  const code = getCurrentCode();
+  if (!code) return false;
+  return isBanned(code);
+}
+
+/* =========================
+   POINTS (per account)
+========================= */
+function getPoints(){
+  const code = getCurrentCode();
+  const raw = localStorage.getItem(pointsKey(code));
+  const val = raw ? Number(raw) : 0;
+  return Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : 0;
+}
+function setPoints(v){
+  const code = getCurrentCode();
+  const clamped = Math.max(0, Math.min(100, v));
+  localStorage.setItem(pointsKey(code), String(clamped));
+  renderPoints();
+}
+function adjustPointsByFiles(deltaFiles){
+  const delta = deltaFiles * 5;
+  setPoints(getPoints() + delta);
+}
+
+/* =========================
+   ROUTING
+========================= */
+function showOnly(viewName){
+  Object.keys(VIEWS).forEach(k => VIEWS[k].classList.add("hidden"));
+  VIEWS[viewName].classList.remove("hidden");
+}
+function navigate(page){
+  if (page !== "login" && !isLoggedIn()) page = "login";
+  showOnly(page);
+  window.location.hash = page;
+  updateRoleUI();
+
+  if (page === "flashcards") renderFlashcards();
+  if (page === "files") renderFilesList();
+  if (page === "points") renderPoints();
+  if (page === "moderation") renderModeration();
+  if (page === "review") renderReviewQueue();
+  if (page === "upload") refreshUploadBanUI();
+}
+window.addEventListener("hashchange", () => {
+  const page = window.location.hash.replace("#","") || "login";
+  navigate(page);
+});
+
+/* =========================
+   DARK MODE
+========================= */
+function applyDarkMode(isDark){
+  document.body.classList.toggle("dark", isDark);
+  darkModeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+  localStorage.setItem(STORAGE_KEYS.darkMode, isDark ? "true" : "false");
+}
+function initDarkMode(){
+  const saved = localStorage.getItem(STORAGE_KEYS.darkMode);
+  if (saved === null){
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyDarkMode(prefersDark);
+  } else applyDarkMode(saved === "true");
+}
+darkModeBtn.addEventListener("click", ()=>applyDarkMode(!document.body.classList.contains("dark")));
+logoutBtn.addEventListener("click", logout);
+
+/* =========================
+   ROLE UI
+========================= */
+function updateRoleUI(){
+  const acc = getCurrentAccount();
+  if (!acc || !isLoggedIn()){
+    roleChip.classList.add("hidden");
+    moderationTile.classList.add("hidden");
+    reviewTile.classList.add("hidden");
+    return;
+  }
+  roleChip.classList.remove("hidden");
+  roleChip.textContent = `Role: ${acc.role.toUpperCase()} • ${acc.name}`;
+  if (canModerate()){
+    moderationTile.classList.remove("hidden");
+    reviewTile.classList.remove("hidden");
+  } else {
+    moderationTile.classList.add("hidden");
+    reviewTile.classList.add("hidden");
+  }
+}
+
+/* =========================
+   LOGIN
+========================= */
+const accessCodeInput = document.getElementById("accessCode");
+const loginBtn = document.getElementById("loginBtn");
+const loginMsg = document.getElementById("loginMsg");
+function setMsg(el, text, type="info"){
+  el.textContent = text;
+  el.style.color = type==="error" ? "var(--danger)" : "var(--muted)";
+}
+loginBtn.addEventListener("click", ()=>{
+  const code = (accessCodeInput.value||"").trim();
+  if (!code) return setMsg(loginMsg,"Please enter your access code.","error");
+  const acc = ACCOUNT_BY_CODE.get(code);
+  if (!acc) return setMsg(loginMsg,"Invalid code. Use the code given to you.","error");
+  setLoggedIn(code);
+  accessCodeInput.value="";
+  setMsg(loginMsg,"");
+  navigate("home");
+});
+accessCodeInput.addEventListener("keydown", e=>{ if (e.key==="Enter") loginBtn.click(); });
+
+/* =========================
+   HOME NAV / BACK
+========================= */
+document.querySelectorAll("[data-go]").forEach(btn=>{
+  btn.addEventListener("click", ()=>navigate(btn.getAttribute("data-go")));
+});
+document.querySelectorAll("[data-back]").forEach(btn=>{
+  btn.addEventListener("click", ()=>navigate("home"));
+});
+
+/* =========================
+   FLASHCARDS (per account)
+========================= */
+const fcQuestion = document.getElementById("fcQuestion");
+const fcAnswer = document.getElementById("fcAnswer");
+const addCardBtn = document.getElementById("addCardBtn");
+const clearCardsBtn = document.getElementById("clearCardsBtn");
+const cardsList = document.getElementById("cardsList");
+const fcMsg = document.getElementById("fcMsg");
+const studyFront = document.getElementById("studyFront");
+const studyBack = document.getElementById("studyBack");
+const prevCardBtn = document.getElementById("prevCardBtn");
+const flipCardBtn = document.getElementById("flipCardBtn");
+const nextCardBtn = document.getElementById("nextCardBtn");
+const studyCounter = document.getElementById("studyCounter");
+let studyIndex=0, studyShowingBack=false;
+
+function loadFlashcards(){
+  const code = getCurrentCode();
+  const raw = localStorage.getItem(flashKey(code));
+  try { const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr)?arr:[]; } catch { return []; }
+}
+function saveFlashcards(cards){
+  const code = getCurrentCode();
+  localStorage.setItem(flashKey(code), JSON.stringify(cards));
+}
+addCardBtn.addEventListener("click", ()=>{
+  const q=(fcQuestion.value||"").trim(), a=(fcAnswer.value||"").trim();
+  if (!q||!a) return setMsg(fcMsg,"Please fill in both Question and Answer.","error");
+  const cards=loadFlashcards();
+  cards.unshift({id:crypto.randomUUID(), q, a, createdAt:Date.now()});
+  saveFlashcards(cards);
+  fcQuestion.value=""; fcAnswer.value="";
+  setMsg(fcMsg,"Card added!");
+  renderFlashcards();
+});
+clearCardsBtn.addEventListener("click", ()=>{
+  saveFlashcards([]); studyIndex=0; studyShowingBack=false; renderFlashcards();
+});
+function renderFlashcards(){
+  const cards=loadFlashcards();
+  cardsList.innerHTML="";
+  if (cards.length===0){
+    cardsList.innerHTML=`<div class="item muted">No flash cards yet.</div>`;
+  } else {
+    for (const c of cards){
+      const div=document.createElement("div");
+      div.className="item";
+      div.innerHTML=`
+        <div class="item-title">Q: ${escapeHtml(c.q)}</div>
+        <div class="item-meta">A: ${escapeHtml(c.a)}</div>
+        <div class="row gap" style="margin-top:10px;">
+          <button class="btn ghost" data-study="${c.id}">Study This</button>
+          <button class="btn danger ghost" data-del="${c.id}">Delete</button>
+        </div>`;
+      cardsList.appendChild(div);
+    }
+  }
+  cardsList.querySelectorAll("[data-del]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const id=b.getAttribute("data-del");
+      saveFlashcards(loadFlashcards().filter(x=>x.id!==id));
+      renderFlashcards();
+    });
+  });
+  cardsList.querySelectorAll("[data-study]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const id=b.getAttribute("data-study");
+      const idx=loadFlashcards().findIndex(x=>x.id===id);
+      if (idx>=0){ studyIndex=idx; studyShowingBack=false; renderStudyCard(); }
+    });
+  });
+  renderStudyCard();
+}
+function renderStudyCard(){
+  const cards=loadFlashcards();
+  if (cards.length===0){
+    studyFront.textContent="No cards to study yet.";
+    studyBack.textContent=""; studyBack.classList.add("hidden");
+    studyCounter.textContent=""; return;
+  }
+  studyIndex=Math.max(0, Math.min(cards.length-1, studyIndex));
+  const card=cards[studyIndex];
+  studyFront.textContent="Q: "+card.q;
+  studyBack.textContent="A: "+card.a;
+  if (studyShowingBack){ studyBack.classList.remove("hidden"); studyFront.classList.add("hidden"); }
+  else { studyFront.classList.remove("hidden"); studyBack.classList.add("hidden"); }
+  studyCounter.textContent=`Card ${studyIndex+1} of ${cards.length}`;
+}
+flipCardBtn.addEventListener("click", ()=>{ studyShowingBack=!studyShowingBack; renderStudyCard(); });
+prevCardBtn.addEventListener("click", ()=>{ studyIndex--; studyShowingBack=false; renderStudyCard(); });
+nextCardBtn.addEventListener("click", ()=>{ studyIndex++; studyShowingBack=false; renderStudyCard(); });
+
+/* =========================
+   UPLOAD -> PENDING REVIEW
+========================= */
+const fileInput = document.getElementById("fileInput");
+const fileTag = document.getElementById("fileTag");
+const uploadBtn = document.getElementById("uploadBtn");
+const uploadMsg = document.getElementById("uploadMsg");
+const uploadPreview = document.getElementById("uploadPreview");
+const bannedBanner = document.getElementById("bannedBanner");
+const bannedReasonText = document.getElementById("bannedReasonText");
+
+function refreshUploadBanUI(){
+  cleanupExpiredBans();
+  const banned = isCurrentUserBanned();
+  const info = getBanInfo(getCurrentCode());
+  bannedBanner.classList.toggle("hidden", !banned);
+
+  if (banned){
+    const untilText = info?.until ? new Date(info.until).toLocaleString() : "Permanent";
+    bannedReasonText.textContent = `Reason: ${info?.reason || "No reason set"} • Until: ${untilText}`;
+  }
+
+  uploadBtn.disabled = banned;
+  fileInput.disabled = banned;
+  fileTag.disabled = banned;
+
+  if (banned) setMsg(uploadMsg, "You are banned from uploading. Contact admin/moderator.", "error");
+  else setMsg(uploadMsg, "");
+}
+
+fileInput.addEventListener("change", ()=>{
+  const files=[...(fileInput.files||[])];
+  if (files.length===0) return (uploadPreview.textContent="No files selected yet.");
+  uploadPreview.innerHTML="";
+  files.forEach(f=>{
+    const div=document.createElement("div");
+    div.className="item";
+    div.innerHTML=`<div class="item-title">${escapeHtml(f.name)}</div>
+                   <div class="item-meta">${formatBytes(f.size)} • ${escapeHtml(f.type||"unknown")}</div>`;
+    uploadPreview.appendChild(div);
+  });
+});
+
+uploadBtn.addEventListener("click", async ()=>{
+  if (isCurrentUserBanned()) return setMsg(uploadMsg,"Upload blocked: you are banned.","error");
+  const files=[...(fileInput.files||[])];
+  const tag=(fileTag.value||"").trim();
+  if (files.length===0) return setMsg(uploadMsg,"Please select at least one file.","error");
+
+  try{
+    let saved=0;
+    for (const f of files){
+      const buffer = await fileToArrayBuffer(f);
+      const rec = {
+        id: crypto.randomUUID(),
+        name: f.name,
+        type: f.type || "application/octet-stream",
+        size: f.size,
+        tag: tag || "",
+        uploadedAt: Date.now(),
+        uploadedByCode: getCurrentCode(),
+        status: "pending",
+        approvedAt: null,
+        approvedByCode: null,
+        removedAt: null,
+        removedByCode: null,
+        reports: [],               // {byCode, reason, at}
+        data: buffer,
+      };
+      await dbPut(rec);
+      saved++;
+    }
+    adjustPointsByFiles(saved); // +5% each upload (even if pending)
+    setMsg(uploadMsg, `Uploaded ${saved} file(s). Status: PENDING. (+${5*saved}% points)`);
+    fileInput.value=""; fileTag.value=""; uploadPreview.textContent="No files selected yet.";
+  } catch(err){
+    console.error(err);
+    setMsg(uploadMsg,"Upload failed. Try again.","error");
+  }
+});
+
+/* =========================
+   FILES PAGE (tabs + report)
+   - shows APPROVED only
+   - delete: only allow deleting YOUR OWN uploads
+========================= */
+let filesTab = "all"; // all | mine
+const tabAll = document.getElementById("tabAll");
+const tabMine = document.getElementById("tabMine");
+tabAll.addEventListener("click", ()=>{ filesTab="all"; tabAll.classList.add("active"); tabMine.classList.remove("active"); renderFilesList(); });
+tabMine.addEventListener("click", ()=>{ filesTab="mine"; tabMine.classList.add("active"); tabAll.classList.remove("active"); renderFilesList(); });
+
+const filesList = document.getElementById("filesList");
+const filesMsg = document.getElementById("filesMsg");
+const refreshFilesBtn = document.getElementById("refreshFilesBtn");
+const fileSearch = document.getElementById("fileSearch");
+refreshFilesBtn.addEventListener("click", renderFilesList);
+fileSearch.addEventListener("input", renderFilesList);
+
+async function renderFilesList(){
+  filesList.innerHTML="";
+  setMsg(filesMsg,"");
+
+  let files = await dbGetAll();
+  files = files.filter(f => f.status === "approved");
+  files.sort((a,b)=> (b.approvedAt||0) - (a.approvedAt||0));
+
+  if (filesTab === "mine"){
+    const me = getCurrentCode();
+    files = files.filter(f => f.uploadedByCode === me);
+  }
+
+  const q=(fileSearch.value||"").trim().toLowerCase();
+  if (q){
+    files = files.filter(f =>
+      (f.name||"").toLowerCase().includes(q) ||
+      (f.tag||"").toLowerCase().includes(q) ||
+      (f.uploadedByCode||"").toLowerCase().includes(q)
+    );
+  }
+
+  if (files.length===0){
+    filesList.innerHTML = `<div class="item muted">No approved files found for this tab.</div>`;
+    return;
+  }
+
+  for (const f of files){
+    const div=document.createElement("div");
+    div.className="item";
+    const date = new Date(f.approvedAt || f.uploadedAt).toLocaleString();
+    const mine = f.uploadedByCode === getCurrentCode();
+    const reportsCount = (f.reports||[]).length;
+
+    div.innerHTML = `
+      <div class="row between wrap gap">
+        <div>
+          <div class="item-title">${escapeHtml(f.name)}</div>
+          <div class="item-meta">
+            ${formatBytes(f.size)} • ${escapeHtml(f.type)} • Tag: <b>${escapeHtml(f.tag||"none")}</b><br/>
+            Uploaded by: <b>${escapeHtml(f.uploadedByCode)}</b> • Approved: ${escapeHtml(date)}
+          </div>
+          <div class="row gap wrap" style="margin-top:8px;">
+            <span class="badge approved">APPROVED</span>
+            ${reportsCount>0 ? `<span class="badge reported">REPORTED: ${reportsCount}</span>` : ``}
+          </div>
+        </div>
+        <div class="row gap wrap">
+          <button class="btn primary" data-download="${f.id}">Download</button>
+          ${mine ? `<button class="btn danger ghost" data-delete="${f.id}">Delete (My file)</button>` : ``}
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:10px;">
+        <div class="row between wrap gap">
+          <div class="item-meta">See something inappropriate? Report it.</div>
+          <div class="row gap wrap">
+            <input data-report-reason="${f.id}" placeholder="Report reason (required)" style="min-width:240px;" />
+            <button class="btn warn" data-report="${f.id}">Report</button>
+          </div>
+        </div>
+      </div>
+    `;
+    filesList.appendChild(div);
+  }
+
+  // download
+  filesList.querySelectorAll("[data-download]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const id = btn.getAttribute("data-download");
+      const rec = await dbGet(id);
+      if (!rec) return;
+      const blob = new Blob([rec.data], { type: rec.type });
+      const url = URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url; a.download=rec.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+  });
+
+  // delete (own only)
+  filesList.querySelectorAll("[data-delete]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const id = btn.getAttribute("data-delete");
+      const rec = await dbGet(id);
+      if (!rec) return;
+
+      if (rec.uploadedByCode !== getCurrentCode()){
+        return setMsg(filesMsg,"You can only delete your own uploads.","error");
+      }
+
+      // mark as removed (keeps audit trail)
+      rec.status = "removed";
+      rec.removedAt = Date.now();
+      rec.removedByCode = getCurrentCode();
+      await dbPut(rec);
+
+      adjustPointsByFiles(-1); // -5% per deleted file (your own)
+      setMsg(filesMsg,"File removed. (-5% points)");
+      renderFilesList();
+      renderPoints();
+    });
+  });
+
+  // report
+  filesList.querySelectorAll("[data-report]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const id = btn.getAttribute("data-report");
+      const input = filesList.querySelector(`[data-report-reason="${CSS.escape(id)}"]`);
+      const reason = (input?.value||"").trim();
+      if (!reason) return setMsg(filesMsg,"Report reason is required.","error");
+
+      const rec = await dbGet(id);
+      if (!rec) return;
+
+      rec.reports = Array.isArray(rec.reports) ? rec.reports : [];
+      rec.reports.push({ byCode: getCurrentCode(), reason, at: Date.now() });
+      await dbPut(rec);
+
+      input.value = "";
+      setMsg(filesMsg,"Report submitted. Thank you.");
+      renderFilesList();
+    });
+  });
+}
+
+/* =========================
+   POINTS PAGE
+========================= */
+const pointsLabel = document.getElementById("pointsLabel");
+const progressBar = document.getElementById("progressBar");
+const resetPointsBtn = document.getElementById("resetPointsBtn");
+const uploadsSummary = document.getElementById("uploadsSummary");
+resetPointsBtn.addEventListener("click", ()=>setPoints(0));
+
+async function renderPoints(){
+  const pts = getPoints();
+  pointsLabel.textContent = `${pts}%`;
+  progressBar.style.width = `${pts}%`;
+
+  const all = await dbGetAll();
+  const me = getCurrentCode();
+  const myPending = all.filter(f=>f.uploadedByCode===me && f.status==="pending").length;
+  const myApproved = all.filter(f=>f.uploadedByCode===me && f.status==="approved").length;
+  const myRemoved = all.filter(f=>f.uploadedByCode===me && f.status==="removed").length;
+
+  uploadsSummary.innerHTML = `
+    <div class="item">
+      <div class="item-title">Your uploads (this device)</div>
+      <div class="item-meta">
+        Pending: <b>${myPending}</b> • Approved: <b>${myApproved}</b> • Removed: <b>${myRemoved}</b><br/>
+        Current points: <b>${pts}%</b>
+      </div>
+    </div>`;
+}
+
+/* =========================
+   MODERATION (ban reason + time)
+========================= */
+const moderationList = document.getElementById("moderationList");
+const modMsg = document.getElementById("modMsg");
+
+function renderModeration(){
+  moderationList.innerHTML="";
+  setMsg(modMsg,"");
+  if (!canModerate()){
+    moderationList.innerHTML=`<div class="item muted">Access denied.</div>`;
+    return;
+  }
+
+  cleanupExpiredBans();
+  const students = ACCOUNTS.filter(a=>a.role==="student");
+  const map = getBannedMap();
+
+  students.forEach(stu=>{
+    const info = map[stu.code] || null;
+    const active = info ? (info.until ? Date.now() < info.until : true) : false;
+    const untilText = info ? (info.until ? new Date(info.until).toLocaleString() : "Permanent") : "-";
+    const reasonText = info?.reason || "-";
+
+    const div=document.createElement("div");
+    div.className="item";
+    div.innerHTML=`
+      <div class="row between wrap gap">
+        <div>
+          <div class="item-title">${escapeHtml(stu.name)} <span class="muted small">(${escapeHtml(stu.code)})</span></div>
+          <div class="item-meta">Status: <b>${active ? "BANNED" : "ACTIVE"}</b> • Until: <b>${escapeHtml(untilText)}</b></div>
+          <div class="item-meta">Reason: <b>${escapeHtml(reasonText)}</b></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:10px;">
+        <div class="row gap wrap">
+          <input data-ban-reason="${stu.code}" placeholder="Reason for ban (required to ban)" />
+          <select data-ban-duration="${stu.code}" style="max-width:240px;">
+            <option value="perm">Permanent</option>
+            <option value="10m">10 minutes</option>
+            <option value="1h">1 hour</option>
+            <option value="1d">1 day</option>
+            <option value="7d">7 days</option>
+          </select>
+          ${active
+            ? `<button class="btn primary" data-unban="${stu.code}">Unban</button>`
+            : `<button class="btn danger" data-ban="${stu.code}">Ban</button>`
+          }
+        </div>
+      </div>
+    `;
+    moderationList.appendChild(div);
+  });
+
+  moderationList.querySelectorAll("[data-ban]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const code = btn.getAttribute("data-ban");
+      const reasonInput = moderationList.querySelector(`[data-ban-reason="${CSS.escape(code)}"]`);
+      const durationSel = moderationList.querySelector(`[data-ban-duration="${CSS.escape(code)}"]`);
+      const reason = (reasonInput?.value||"").trim();
+      const dur = durationSel?.value || "perm";
+      if (!reason) return setMsg(modMsg,"Reason is required to ban.","error");
+
+      let until = null;
+      const now = Date.now();
+      if (dur==="10m") until = now + 10*60*1000;
+      else if (dur==="1h") until = now + 60*60*1000;
+      else if (dur==="1d") until = now + 24*60*60*1000;
+      else if (dur==="7d") until = now + 7*24*60*60*1000;
+      else until = null; // perm
+
+      const map = getBannedMap();
+      map[code] = { reason, until };
+      setBannedMap(map);
+      setMsg(modMsg,"Student banned.");
+    });
+  });
+
+  moderationList.querySelectorAll("[data-unban]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const code = btn.getAttribute("data-unban");
+      const map = getBannedMap();
+      delete map[code];
+      setBannedMap(map);
+      setMsg(modMsg,"Student unbanned.");
+    });
+  });
+}
+
+/* =========================
+   REVIEW QUEUE
+   - Pending uploads must be approved/rejected
+   - Reported files show here too
+========================= */
+let rqTab = "pending"; // pending | reports
+const rqPendingTab = document.getElementById("rqPendingTab");
+const rqReportsTab = document.getElementById("rqReportsTab");
+const rqRefreshBtn = document.getElementById("rqRefreshBtn");
+const reviewList = document.getElementById("reviewList");
+const reviewMsg = document.getElementById("reviewMsg");
+
+rqPendingTab.addEventListener("click", ()=>{ rqTab="pending"; rqPendingTab.classList.add("active"); rqReportsTab.classList.remove("active"); renderReviewQueue(); });
+rqReportsTab.addEventListener("click", ()=>{ rqTab="reports"; rqReportsTab.classList.add("active"); rqPendingTab.classList.remove("active"); renderReviewQueue(); });
+rqRefreshBtn.addEventListener("click", renderReviewQueue);
+
+async function renderReviewQueue(){
+  reviewList.innerHTML="";
+  setMsg(reviewMsg,"");
+
+  if (!canModerate()){
+    reviewList.innerHTML=`<div class="item muted">Access denied.</div>`;
+    return;
+  }
+
+  let files = await dbGetAll();
+
+  if (rqTab === "pending"){
+    files = files.filter(f=>f.status==="pending");
+    files.sort((a,b)=>b.uploadedAt-a.uploadedAt);
+
+    if (files.length===0){
+      reviewList.innerHTML=`<div class="item muted">No pending uploads.</div>`;
+      return;
+    }
+
+    for (const f of files){
+      const div=document.createElement("div");
+      div.className="item";
+      div.innerHTML=`
+        <div class="row between wrap gap">
+          <div>
+            <div class="item-title">${escapeHtml(f.name)}</div>
+            <div class="item-meta">
+              ${formatBytes(f.size)} • ${escapeHtml(f.type)} • Tag: <b>${escapeHtml(f.tag||"none")}</b><br/>
+              Uploaded: ${new Date(f.uploadedAt).toLocaleString()} • By: <b>${escapeHtml(f.uploadedByCode)}</b>
+            </div>
+            <div class="row gap wrap" style="margin-top:8px;">
+              <span class="badge pending">PENDING</span>
+            </div>
+          </div>
+          <div class="row gap wrap">
+            <button class="btn primary" data-dl="${f.id}">Download</button>
+            <button class="btn ok" data-approve="${f.id}">Approve</button>
+            <button class="btn danger" data-reject="${f.id}">Reject</button>
+          </div>
+        </div>
+      `;
+      reviewList.appendChild(div);
+    }
+
+    reviewList.querySelectorAll("[data-dl]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const rec = await dbGet(btn.getAttribute("data-dl"));
+        if (!rec) return;
+        const blob = new Blob([rec.data], { type: rec.type });
+        const url = URL.createObjectURL(blob);
+        const a=document.createElement("a");
+        a.href=url; a.download=rec.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      });
+    });
+
+    reviewList.querySelectorAll("[data-approve]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const id = btn.getAttribute("data-approve");
+        const rec = await dbGet(id);
+        if (!rec) return;
+        rec.status="approved";
+        rec.approvedAt=Date.now();
+        rec.approvedByCode=getCurrentCode();
+        await dbPut(rec);
+        setMsg(reviewMsg,"Approved.");
+        renderReviewQueue();
+        renderFilesList();
+      });
+    });
+
+    reviewList.querySelectorAll("[data-reject]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const id = btn.getAttribute("data-reject");
+        const rec = await dbGet(id);
+        if (!rec) return;
+        rec.status="rejected";
+        rec.approvedAt=null;
+        rec.approvedByCode=getCurrentCode();
+        await dbPut(rec);
+        setMsg(reviewMsg,"Rejected.");
+        renderReviewQueue();
+      });
+    });
+
+  } else {
+    // reports tab
+    files = files.filter(f=>f.status==="approved" && Array.isArray(f.reports) && f.reports.length>0);
+    files.sort((a,b)=> (b.reports?.length||0) - (a.reports?.length||0));
+
+    if (files.length===0){
+      reviewList.innerHTML=`<div class="item muted">No reported files.</div>`;
+      return;
+    }
+
+    for (const f of files){
+      const div=document.createElement("div");
+      div.className="item";
+
+      const reports = (f.reports||[]).slice().sort((a,b)=>b.at-a.at);
+      const reportsHtml = reports.map(r=>`
+        <div class="item" style="margin-top:8px;">
+          <div class="item-meta">
+            Report by <b>${escapeHtml(r.byCode)}</b> at ${new Date(r.at).toLocaleString()}
+          </div>
+          <div>${escapeHtml(r.reason)}</div>
+        </div>
+      `).join("");
+
+      div.innerHTML=`
+        <div class="row between wrap gap">
+          <div>
+            <div class="item-title">${escapeHtml(f.name)}</div>
+            <div class="item-meta">
+              Tag: <b>${escapeHtml(f.tag||"none")}</b> • Uploaded by: <b>${escapeHtml(f.uploadedByCode)}</b>
+            </div>
+            <div class="row gap wrap" style="margin-top:8px;">
+              <span class="badge approved">APPROVED</span>
+              <span class="badge reported">REPORTED: ${(f.reports||[]).length}</span>
+            </div>
+          </div>
+          <div class="row gap wrap">
+            <button class="btn primary" data-dl="${f.id}">Download</button>
+            <button class="btn danger" data-remove="${f.id}">Remove File</button>
+            <button class="btn ghost" data-clearreports="${f.id}">Clear Reports</button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:10px;">
+          <div class="item-title">Reports</div>
+          ${reportsHtml}
+        </div>
+      `;
+      reviewList.appendChild(div);
+    }
+
+    reviewList.querySelectorAll("[data-dl]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const rec = await dbGet(btn.getAttribute("data-dl"));
+        if (!rec) return;
+        const blob = new Blob([rec.data], { type: rec.type });
+        const url = URL.createObjectURL(blob);
+        const a=document.createElement("a");
+        a.href=url; a.download=rec.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      });
+    });
+
+    reviewList.querySelectorAll("[data-clearreports]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const id = btn.getAttribute("data-clearreports");
+        const rec = await dbGet(id);
+        if (!rec) return;
+        rec.reports = [];
+        await dbPut(rec);
+        setMsg(reviewMsg,"Reports cleared.");
+        renderReviewQueue();
+        renderFilesList();
+      });
+    });
+
+    reviewList.querySelectorAll("[data-remove]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const id = btn.getAttribute("data-remove");
+        const rec = await dbGet(id);
+        if (!rec) return;
+
+        // remove from public view (moderation removal)
+        rec.status = "removed";
+        rec.removedAt = Date.now();
+        rec.removedByCode = getCurrentCode();
+        await dbPut(rec);
+
+        setMsg(reviewMsg,"File removed from the system (no longer visible).");
+        renderReviewQueue();
+        renderFilesList();
+      });
+    });
+  }
+}
+
+/* =========================
+   INIT
+========================= */
+function init(){
+  initDarkMode();
+  logoutBtn.classList.toggle("hidden", !isLoggedIn());
+  updateRoleUI();
+  cleanupExpiredBans();
+
+  const page = window.location.hash.replace("#","") || "";
+  if (page) navigate(page);
+  else navigate(isLoggedIn() ? "home" : "login");
+}
+init();
+
+/* =========================
+   UTILITIES
+========================= */
+function escapeHtml(str){
+  return (str||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function formatBytes(bytes){
+  if (!Number.isFinite(bytes)||bytes<=0) return "0 B";
+  const units=["B","KB","MB","GB","TB"];
+  const i=Math.floor(Math.log(bytes)/Math.log(1024));
+  const val=bytes/Math.pow(1024,i);
+  return `${val.toFixed(val>=10||i===0?0:1)} ${units[i]}`;
+}
+function fileToArrayBuffer(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsArrayBuffer(file);
+  });
+}
+</script>
+</body>
+</html>
